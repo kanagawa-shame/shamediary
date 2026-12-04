@@ -96,6 +96,13 @@
   .update-btn { flex: none; border: none; border-radius: 999px; background: #fff; color: #d6336c; font-size: 13px; font-weight: 700; padding: 8px 14px; cursor: pointer; }
   .update-close { flex: none; border: none; background: transparent; color: #fff; font-size: 18px; line-height: 1; padding: 4px 6px; cursor: pointer; }
   body.has-update { padding-top: 52px; }
+  .style-row { flex-wrap: wrap; }
+  .style-row button { flex: 1 1 42%; }
+  .acc-head { width: 100%; text-align: left; background: #fff; border: 2px solid #f3c6d3; border-radius: 14px; padding: 12px 14px; font-size: 15px; font-weight: bold; color: #b03060; cursor: pointer; font-family: inherit; margin-bottom: 16px; }
+  .acc-sum { display: block; font-size: 12px; font-weight: normal; color: #8a5a6c; margin-top: 4px; line-height: 1.5; }
+  .acc-body { background: #fffafb; border: 1.5px dashed #f3c6d3; border-radius: 14px; padding: 12px; margin: -6px 0 16px; }
+  .footer-tools { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .footer-tools .saved { font-size: 11px; color: #2f9e63; display: none; }
 </style>
 <style>
   /* ===== 簡単な写真編集（ver5.00で追加） ===== */
@@ -170,15 +177,9 @@
   </div>
 </div>
 <div class="phone">
-  <h1>📸 写メ日記メーカー<span class="ver">ver6.51</span></h1>
+  <h1>📸 写メ日記メーカー<span class="ver">ver7.00</span></h1>
   <p class="tapcount">設定は前回のまま。<b>ボタン1つ</b>で完成します</p>
 
-  <div class="name-row">
-    <label for="name">名前</label>
-    <input type="text" id="name" placeholder="空欄でもOK">
-    <span class="saved" id="nameSaved">✓ 保存済み</span>
-  </div>
-  <p class="name-note">※名前は入れなくても、そのまま作れます（空欄OK）</p>
 
   <div class="last-box">
     <div class="lt">⏱ 前回の設定でもう一度</div>
@@ -219,12 +220,30 @@
     </div>
   </div>
 
+
+
+
+
+  <div class="date-row" id="netaRow">
+    <p class="mini-label">今日のひとことネタ <small>（任意。1語入れると本文の1行に入ります）</small></p>
+    <input type="text" id="netaWord" placeholder="例：スタバ、ネイル、新作スイーツ">
+  </div>
+
+  <button type="button" class="acc-head" id="advToggle"><span id="advToggleLabel">こだわり設定（開く）</span><span class="acc-sum" id="advSummary"></span></button>
+  <div class="acc-body" id="advBody" style="display:none">
+  <div class="name-row">
+    <label for="name">名前</label>
+    <input type="text" id="name" placeholder="空欄でもOK">
+    <span class="saved" id="nameSaved">✓ 保存済み</span>
+  </div>
+  <p class="name-note">※名前は入れなくても、そのまま作れます（空欄OK）</p>
   <p class="sec">文体</p>
   <div class="style-row" id="styleChips">
     <button type="button" class="on" data-v="adult">しっとり・大人系</button>
     <button type="button" data-v="cute">かわいい系</button>
+    <button type="button" data-v="friendly">フレンドリー・元気系</button>
+    <button type="button" data-v="polite">清楚・ていねい系</button>
   </div>
-
   <p class="mini-label">出勤時間</p>
   <div class="time-row">
     <span class="tlabel">開始</span>
@@ -233,19 +252,31 @@
     <span class="tlabel">終了</span>
     <input type="time" id="endTime">
   </div>
-
   <p class="mini-label">文章の長さ</p>
   <div class="chips" id="lengthChips">
     <button type="button" class="chip" data-v="short">短め</button>
     <button type="button" class="chip on" data-v="normal">ふつう</button>
     <button type="button" class="chip" data-v="long">長め</button>
   </div>
-
   <p class="mini-label">絵文字の量</p>
   <div class="chips" id="emojiChips">
     <button type="button" class="chip" data-v="none">なし</button>
     <button type="button" class="chip on" data-v="some">控えめ</button>
     <button type="button" class="chip" data-v="many">多め</button>
+  </div>
+  <p class="mini-label">一人称 <small>（保存されます。締め文の中の {person} の場所に入ります）</small></p>
+  <div class="chips" id="personChips">
+    <button type="button" class="chip" data-v="私">私</button>
+    <button type="button" class="chip" data-v="わたし">わたし</button>
+    <button type="button" class="chip" data-v="あたし">あたし</button>
+    <button type="button" class="chip" data-v="name">名前</button>
+  </div>
+  <p class="mini-label">いつもの締め文 <small>（任意。本文の最後に自動で1行入ります）</small></p>
+  <input class="rin" type="text" id="footerText" placeholder="例：{person}は待ってるね♪ ご予約はお電話で">
+  <div class="footer-tools">
+    <button type="button" class="chip" id="insertPersonBtn">一人称を入れる</button>
+    <span class="saved" id="footerSaved">✓ 保存済み</span>
+  </div>
   </div>
 
   <div class="auto-note">
@@ -375,7 +406,8 @@
         <button type="button" class="chip on" data-s="heaven">ヘブン用（1080×1920・10MB以下）</button>
       </div>
       <button type="button" class="save" id="peSaveBtn" disabled>保存する（位置情報は消えます）</button>
-      <p class="hint" style="margin-top:8px">スマホでは保存を押すと共有メニューが開きます。「画像を保存」を選ぶと写真アプリに入ります。PCではダウンロードフォルダに保存されます。</p>
+      <p class="hint" style="margin-top:8px; font-weight:bold; color:#c2255c">📱 スマホでは、次の画面で『画像を保存』を選んでね</p>
+      <p class="hint" style="margin-top:8px">※PCではダウンロードフォルダに保存されます。</p>
     </div>
 
     <p class="safe-note">
@@ -384,7 +416,7 @@
       📁 PCではダウンロードフォルダに保存されます。スマホで共有が使えないときもダウンロードになります。
     </p>
 
-<script src="patterns.js?v=6.51"></script>
+<script src="patterns.js?v=7.00"></script>
 <script>
 (function () {
   // 端末に保存するのは名前・ジャンル・文体だけ（日付や時刻の入力は保存しない）
@@ -398,7 +430,7 @@
   var pos = -1;
 
   var GENRE_LABELS = { work: "出勤中", waiting: "待機中", vacancy: "空き枠", before: "出勤前", after: "退勤", thanks: "お礼", comeback: "久しぶり", event: "イベント", change: "出勤変更", next: "次回予定", food: "ごはん・カフェ", beauty: "美容・ファッション" };
-  var STYLE_LABELS = { adult: "しっとり・大人系", cute: "かわいい系" };
+  var STYLE_LABELS = { adult: "しっとり・大人系", cute: "かわいい系", friendly: "フレンドリー・元気系", polite: "清楚・ていねい系" };
   function updateLastBox() {
     el("lastSettings").textContent = (GENRE_LABELS[genre] || genre) + "／" + (STYLE_LABELS[style] || style);
   }
@@ -406,6 +438,7 @@
   function updateDateRows() {
     el("nextDateRow").style.display = genre === "next" ? "block" : "none";
     el("changeDateRow").style.display = genre === "change" ? "block" : "none";
+    el("netaRow").style.display = (genre === "food" || genre === "beauty" || genre === "waiting") ? "block" : "none";
   }
 
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -519,12 +552,14 @@
     // 直近3回分＋今回の生成で使った文は、プールに余裕がある限り避ける
     var avoid = genUsed || [];
     recentGens.forEach(function (g) { avoid = avoid.concat(g); });
+    candidates = cdApply(candidates, render);
     var fresh = candidates.filter(function (t) { return avoid.indexOf(render(t)) === -1; });
     var chosen = pick(fresh.length ? fresh : candidates);
     noteCtx(chosen);
     noteMonth(chosen);
     var out = render(chosen);
     if (genUsed) genUsed.push(out);
+    cdPending.push(out);
     return out;
   }
   // すでに使った行と重ならないように引く（追加行用）
@@ -563,9 +598,14 @@
     style = v;
     store.set("style", v);
     updateLastBox();
+    updateAdvSummary();
   });
-  var getLength = setupChips("lengthChips", "normal", function () {});
-  var getEmoji = setupChips("emojiChips", "some", function () {});
+  var getLength = setupChips("lengthChips", "normal", function () { updateAdvSummary(); });
+  var getEmoji = setupChips("emojiChips", "some", function () { updateAdvSummary(); });
+  var getPerson = setupChips("personChips", store.get("person") || "わたし", function (v) {
+    store.set("person", v);
+    updateAdvSummary();
+  });
 
   function fmtTime(v) {
     if (!v) return "";
@@ -588,9 +628,11 @@
       return text.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}♪]/gu, "").replace(/ +/g, " ").trim();
     }
     // 装飾用の絵文字は文体に合わせて選ぶ（天気・時間帯を断定する絵文字は使わない）
-    var marks = (typeof style !== "undefined" && style === "adult")
-      ? ["✨", "🌷", "☕", "🫧", "💗", "🍀", "⭐", "♪"]
-      : ["✨", "💕", "🌸", "🎀", "🥰", "💖", "⭐", "♪"];
+    var marks;
+    if (typeof style !== "undefined" && style === "adult") marks = ["✨", "🌷", "☕", "🫧", "💗", "🍀", "⭐", "♪"];
+    else if (typeof style !== "undefined" && style === "friendly") marks = ["✨", "😊", "🎵", "🌈", "💪", "🍀", "⭐", "♪"];
+    else if (typeof style !== "undefined" && style === "polite") marks = ["✨", "🌿", "💐", "🤍", "🕊", "🍀", "⭐", "♪"];
+    else marks = ["✨", "💕", "🌸", "🎀", "🥰", "💖", "⭐", "♪"];
     var lastMark = "";
     function pickMark() {
       var m = pick(marks);
@@ -620,7 +662,7 @@
         }
         line = segs.join("");
         // 行末に絵文字がなければ、必ず1個足す
-        if (!/[✨💕🌸♪☀️🍁⛄☔💖💗🥰🌷🍀☕🫧🎀⭐](?:\u{FE0F})?$/u.test(line)) { line += pickMark(); added++; }
+        if (!/[✨💕🌸♪☀️🍁⛄☔💖💗🥰🌷🍀☕🫧🎀⭐😊🎵🌈💪🌿💐🤍🕊](?:\u{FE0F})?$/u.test(line)) { line += pickMark(); added++; }
         lines[i] = line;
       }
       return lines.join("\n");
@@ -640,6 +682,94 @@
       short: lengthMode === "short",
       long: lengthMode === "long"
     };
+  }
+
+
+  // ===== ver7.00追加：フレーズ重複排除クールダウン（Gemini設計案3） =====
+  // 使った本文行を localStorage に保持し、直近で使った行を抽選から外す。
+  // 記録は「文章を作る」「別パターン」（＝ generate）のときだけ。
+  var CD_KEY = "shame_used_phrase_cooldown_v1";
+  var cdList = [];
+  try {
+    var cdRaw = localStorage.getItem(CD_KEY);
+    if (cdRaw) { var cdParsed = JSON.parse(cdRaw); if (Array.isArray(cdParsed)) cdList = cdParsed; }
+  } catch (e) {}
+  var cdPending = [];
+  function cdApply(candidates, render) {
+    if (!cdList.length && !cdPending.length) return candidates;
+    // 除外ウィンドウは「直近30回分」を目安に、行数ベースで段階的に緩める
+    // （1回の生成は本文＋タイトルで約6〜11行なので、300行≒30回分／100行≒10回分／30行≒3回分）
+    // 最終段（10行≒直近1〜2回分）まで残すことで、小さいプールでも
+    // 「全行が履歴内にある→除外が丸ごと無効化される」事態を避ける。
+    var tiers = [300, 100, 30, 10];
+    for (var i = 0; i < tiers.length; i++) {
+      var excl = cdList.slice(-tiers[i]).concat(cdPending);
+      var f = candidates.filter(function (t) { return excl.indexOf(render(t)) === -1; });
+      if (f.length) return f;
+    }
+    var f2 = candidates.filter(function (t) { return cdPending.indexOf(render(t)) === -1; });
+    return f2.length ? f2 : candidates;
+  }
+  function cdCommit() {
+    if (!cdPending.length) return;
+    cdList = cdList.concat(cdPending);
+    if (cdList.length > 300) cdList = cdList.slice(-300);
+    try { localStorage.setItem(CD_KEY, JSON.stringify(cdList)); } catch (e) {}
+    cdPending = [];
+  }
+
+  // ===== ver7.00追加：定型フッター（締め文） =====
+  // 締め文の中の {person} は、選んだ一人称（「名前」のときは入力した名前）に置き換える。
+  function appendFooter(body, s) {
+    var f = (store.get("footer") || "").trim();
+    if (!f) return body;
+    var per = getPerson();
+    var who = per === "name" ? (s.name || "わたし") : per;
+    f = f.split("{person}").join(who);
+    // {name} も本文と同じ扱いにする（名前ありは置換、なしは自己紹介部分を取り除く）
+    f = s.name ? fill(f, s.name) : stripName(f);
+    // 絵文字「なし」のときは、締め文の絵文字・♪も本文に合わせて取り除く
+    if (s.emojiMode === "none") {
+      f = f.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}♪]/gu, "").replace(/ +/g, " ").trim();
+    }
+    if (!f) return body;
+    return body + "\n" + f;
+  }
+
+  // ===== ver7.00追加：ひとことネタ =====
+  var NETA_TEMPLATES = {
+    food: ["今日は〇〇が気になってます♪", "〇〇でちょっと一息つきたい気分です♪", "今日は〇〇の話題で、気持ちがほっとしました♪"],
+    beauty: ["今日は〇〇で気分を上げてきました♪", "今日のポイントは〇〇です♪", "〇〇を取り入れて、気分もすっきりしました♪"],
+    waiting: ["今日は〇〇のことを考えながら待っています♪", "〇〇が好きな方、ぜひお話しできたら嬉しいです♪", "今日は〇〇の話題でお話しできたら嬉しいです♪"]
+  };
+  function buildNetaLine() {
+    var w = el("netaWord") ? el("netaWord").value.trim() : "";
+    if (!w) return "";
+    var tpls = NETA_TEMPLATES[genre];
+    if (!tpls) return "";
+    var line = pick(tpls).split("〇〇").join(w);
+    // ネタ語に {name} などが入ってもそのまま出さないよう、本文と同じ名前処理を通す
+    var nm = el("name").value.trim();
+    return nm ? fill(line, nm) : stripName(line);
+  }
+
+  // ===== ver7.00追加：こだわり設定サマリー =====
+  function updateAdvSummary() {
+    var sum = el("advSummary");
+    if (!sum) return;
+    var nm = el("name").value.trim();
+    var lenMap = { short: "短め", normal: "ふつう", long: "長め" };
+    var emjMap = { none: "なし", some: "控えめ", many: "多め" };
+    var parts = ["名前：" + (nm || "なし"), (STYLE_LABELS[style] || style), "長さ：" + (lenMap[getLength()] || ""), "絵文字：" + (emjMap[getEmoji()] || "")];
+    // 一人称は、締め文が設定されているときだけ表示する（締め文の中でのみ効くため）
+    var hasFooter = !!(store.get("footer") || "").trim();
+    if (hasFooter) {
+      var per = getPerson();
+      parts.push("一人称：" + (per === "name" ? "名前" : per));
+      parts.push("締め文あり");
+    }
+    if (el("startTime").value && el("endTime").value) parts.push("時間あり");
+    sum.textContent = parts.join("／");
   }
 
   function buildBody(s, keepTitle) {
@@ -663,6 +793,10 @@
       greetingPool = PATTERNS.mature.greetings[timeSlot];
       moodPool = PATTERNS.mature.moods;
       closingPool = PATTERNS.mature.closings;
+    } else if ((style === "friendly" || style === "polite") && PATTERNS[style]) {
+      greetingPool = PATTERNS[style].greetings[timeSlot];
+      moodPool = PATTERNS[style].moods;
+      closingPool = PATTERNS[style].closings;
     } else {
       greetingPool = PATTERNS.greetings[timeSlot];
       // 気分は選ばず、全プールからランダムに引く
@@ -707,6 +841,8 @@
       lines.push(st + "から" + en + "まで出勤してます♪");
     }
     if (mainPool && !mainIsOpening) lines.push(mainLine);
+    var netaLine = buildNetaLine();
+    if (netaLine) lines.push(netaLine);
 
     // 次回予定：日付が選ばれていれば、その日付の行を入れる
     if (genre === "next") {
@@ -824,9 +960,11 @@
   function generate() {
     var s = readSettings();
     genUsed = [];
-    var bodyText = buildBody(s);
+    cdPending = [];
+    var bodyText = appendFooter(buildBody(s), s);
     var titleText = buildTitle(s);
     recordGen();
+    cdCommit();
     results.push({ title: titleText, body: bodyText, at: new Date() });
     if (results.length > 20) results.shift();
     pos = results.length - 1;
@@ -848,7 +986,7 @@
     if (pos < 0 || !results[pos]) return;
     var s = readSettings();
     genUsed = [];
-    results[pos].body = buildBody(s, true);
+    results[pos].body = appendFooter(buildBody(s, true), s);
     recordGen();
     showResult();
   }
@@ -927,10 +1065,44 @@
   el("name").addEventListener("input", function () {
     store.set("name", el("name").value.trim());
     syncNameSaved();
+    updateAdvSummary();
   });
   syncNameSaved();
   updateLastBox();
   updateDateRows();
+
+  el("footerText").value = store.get("footer") || "";
+  function syncFooterSaved() {
+    el("footerSaved").style.display = el("footerText").value.trim() ? "inline" : "none";
+  }
+  el("footerText").addEventListener("input", function () {
+    store.set("footer", el("footerText").value.trim());
+    syncFooterSaved();
+    updateAdvSummary();
+  });
+  syncFooterSaved();
+  // 「一人称を入れる」ボタン：締め文のカーソル位置に {person} を挿入する
+  el("insertPersonBtn").addEventListener("click", function () {
+    var inp = el("footerText");
+    var pos = (typeof inp.selectionStart === "number" && inp.selectionStart !== null) ? inp.selectionStart : inp.value.length;
+    inp.value = inp.value.slice(0, pos) + "{person}" + inp.value.slice(pos);
+    inp.focus();
+    try { inp.setSelectionRange(pos + 8, pos + 8); } catch (e) {}
+    store.set("footer", inp.value.trim());
+    syncFooterSaved();
+    updateAdvSummary();
+  });
+  el("startTime").addEventListener("input", updateAdvSummary);
+  el("startTime").addEventListener("change", updateAdvSummary);
+  el("endTime").addEventListener("input", updateAdvSummary);
+  el("endTime").addEventListener("change", updateAdvSummary);
+  el("advToggle").addEventListener("click", function () {
+    var b = el("advBody");
+    var open = b.style.display !== "none";
+    b.style.display = open ? "none" : "block";
+    el("advToggleLabel").textContent = open ? "こだわり設定（開く）" : "こだわり設定（閉じる）";
+  });
+  updateAdvSummary();
 
   el("generateBtn").addEventListener("click", generate);
   el("quickGenBtn").addEventListener("click", generate);
@@ -953,7 +1125,7 @@
   el("bodyText").addEventListener("input", updateCounts);
 
   // 更新案内：サーバー上の最新版を確認し、手元より新しければバーを出す
-  var APP_VER = "6.51";
+  var APP_VER = "7.00";
   var latestVer = null;
   var dismissedVer = null;
   function parseVer(v) {
