@@ -177,7 +177,7 @@
   </div>
 </div>
 <div class="phone">
-  <h1>📸 写メ日記メーカー<span class="ver">ver7.00</span></h1>
+  <h1>📸 写メ日記メーカー<span class="ver">ver7.34</span></h1>
   <p class="tapcount">設定は前回のまま。<b>ボタン1つ</b>で完成します</p>
 
 
@@ -416,7 +416,7 @@
       📁 PCではダウンロードフォルダに保存されます。スマホで共有が使えないときもダウンロードになります。
     </p>
 
-<script src="patterns.js?v=7.00"></script>
+<script src="patterns.js?v=7.34"></script>
 <script>
 (function () {
   // 端末に保存するのは名前・ジャンル・文体だけ（日付や時刻の入力は保存しない）
@@ -685,7 +685,7 @@
   }
 
 
-  // ===== ver7.00追加：フレーズ重複排除クールダウン（Gemini設計案3） =====
+  // ===== ver7.01追加：フレーズ重複排除クールダウン（Gemini設計案3） =====
   // 使った本文行を localStorage に保持し、直近で使った行を抽選から外す。
   // 記録は「文章を作る」「別パターン」（＝ generate）のときだけ。
   var CD_KEY = "shame_used_phrase_cooldown_v1";
@@ -718,7 +718,7 @@
     cdPending = [];
   }
 
-  // ===== ver7.00追加：定型フッター（締め文） =====
+  // ===== ver7.01追加：定型フッター（締め文） =====
   // 締め文の中の {person} は、選んだ一人称（「名前」のときは入力した名前）に置き換える。
   function appendFooter(body, s) {
     var f = (store.get("footer") || "").trim();
@@ -736,7 +736,7 @@
     return body + "\n" + f;
   }
 
-  // ===== ver7.00追加：ひとことネタ =====
+  // ===== ver7.01追加：ひとことネタ =====
   var NETA_TEMPLATES = {
     food: ["今日は〇〇が気になってます♪", "〇〇でちょっと一息つきたい気分です♪", "今日は〇〇の話題で、気持ちがほっとしました♪"],
     beauty: ["今日は〇〇で気分を上げてきました♪", "今日のポイントは〇〇です♪", "〇〇を取り入れて、気分もすっきりしました♪"],
@@ -753,7 +753,7 @@
     return nm ? fill(line, nm) : stripName(line);
   }
 
-  // ===== ver7.00追加：こだわり設定サマリー =====
+  // ===== ver7.01追加：こだわり設定サマリー =====
   function updateAdvSummary() {
     var sum = el("advSummary");
     if (!sum) return;
@@ -1125,7 +1125,7 @@
   el("bodyText").addEventListener("input", updateCounts);
 
   // 更新案内：サーバー上の最新版を確認し、手元より新しければバーを出す
-  var APP_VER = "7.00";
+  var APP_VER = "7.34";
   var latestVer = null;
   var dismissedVer = null;
   function parseVer(v) {
