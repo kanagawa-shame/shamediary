@@ -177,7 +177,7 @@
   </div>
 </div>
 <div class="phone">
-  <h1>📸 写メ日記メーカー<span class="ver">ver7.70</span></h1>
+  <h1>📸 写メ日記メーカー<span class="ver">ver8.00</span></h1>
   <p class="tapcount">設定は前回のまま。<b>ボタン1つ</b>で完成します</p>
 
 
@@ -416,7 +416,7 @@
       📁 PCではダウンロードフォルダに保存されます。スマホで共有が使えないときもダウンロードになります。
     </p>
 
-<script src="patterns.js?v=7.70"></script>
+<script src="patterns.js?v=8.00"></script>
 <script>
 (function () {
   // 端末に保存するのは名前・ジャンル・文体だけ（日付や時刻の入力は保存しない）
@@ -514,6 +514,7 @@
   var CTX_DEBUT = /初めての?出勤|初出勤|初日の出勤|初日の緊張|入店したばかり|デビュー|出勤[0-9０-９]+日目|新人自己紹介|入店[0-9０-９]+日目/;
   var genBan = null;    // 今の生成で避ける側（CTX_BACK か CTX_DEBUT）
   var curBodyText = ""; // 直近に作った本文（タイトル側の文脈判定に使う）
+  var curBodyType = 0; // 直近に作った本文の型（タイトル側の冒頭被り回避に使う。ver8.00）
   function ctxFilter(pool) {
     if (!genBan) return pool;
     var f = pool.filter(function (x) { return !genBan.test(x); });
@@ -772,6 +773,191 @@
     sum.textContent = parts.join("／");
   }
 
+  // ===== ver8.00：文の型（構成）の揺らぎ =====
+  // 型0＝基本型（現行buildBodyの処理をそのまま使う）。型1＝本題から入る型、
+  // 型2＝質問で締める型、型3＝話題から入る型。ジャンルごとに使える型を制限する。
+  var TYPE_ALLOWED = {
+    work: [0, 1, 2, 3], waiting: [0, 1, 2, 3], vacancy: [0, 1],
+    before: [0, 1, 2, 3], after: [0, 1, 2], thanks: [0, 1, 3],
+    comeback: [0, 1], event: [0, 1], change: [0, 1], next: [0, 1],
+    food: [0, 1, 2, 3], beauty: [0, 1, 2, 3]
+  };
+  function chooseType() {
+    var allowed = TYPE_ALLOWED[genre] || [0];
+    if (allowed.length === 1) return allowed[0];
+    var weights = {};
+    var i, t;
+    if (allowed.length >= 4) { weights = { 0: 50, 1: 20, 2: 15, 3: 15 }; }
+    else if (allowed.length === 3) {
+      weights = { 0: 55 };
+      for (i = 0; i < allowed.length; i++) { t = allowed[i]; if (t !== 0) weights[t] = 22.5; }
+    } else {
+      weights = { 0: 60 };
+      for (i = 0; i < allowed.length; i++) { t = allowed[i]; if (t !== 0) weights[t] = 40; }
+    }
+    // 定型フッターが入っているときは、質問締め（型2）の重みを半分にする
+    // （質問で終わった直後にフッターが続く唐突さを避けるため）
+    if (allowed.indexOf(2) !== -1 && (store.get("footer") || "").trim()) weights[2] = weights[2] / 2;
+    var total = 0;
+    for (i = 0; i < allowed.length; i++) total += weights[allowed[i]];
+    var r = Math.random() * total;
+    for (i = 0; i < allowed.length; i++) { r -= weights[allowed[i]]; if (r < 0) return allowed[i]; }
+    return allowed[0];
+  }
+
+  // 型1〜3の本文組み立て（型0は従来の buildBody の処理を使う）。
+  // 差し込み行（出勤時間行・ひとことネタ行・日付行）は、型1〜3では本題の直後に統一する
+  // （型0では従来どおり：時間行は本題の前、ネタ行・日付行は本題の直後）。
+  // 行数の目標（短め3／ふつう5／長め10、ごはん・美容の長めは11）は型0と揃える。
+  function finishTypedBody(type, s, P) {
+    var name = s.name;
+    var timeSlot = s.timeSlot;
+    var short = s.short;
+    var long = s.long;
+    var lines = [];
+    var used = [];
+    function pushLine(t) { lines.push(t); used.push(t); }
+    // 話題1行ぶんのプール（型0のふつう配分：ごはん・美容はジャンル別話題、それ以外は季節・日常・ケア）
+    function topicPool() {
+      if (genre === "food") return pick([PATTERNS.topicLunch, PATTERNS.topicCafe]);
+      if (genre === "beauty") return pick([PATTERNS.topicHair, PATTERNS.topicMakeup]);
+      return pick([PATTERNS.season_autumn_winter, PATTERNS.daily, PATTERNS.care]);
+    }
+    function drawTopic() { return pickFresh(topicPool(), name, used); }
+    // 季節・日常・ケアから引く話題行（ごはん・美容のふつうで、ジャンル別話題に加えて足す分。型0の配分と同じ）
+    function drawGeneralTopic() { return pickFresh(pick([PATTERNS.season_autumn_winter, PATTERNS.daily, PATTERNS.care]), name, used); }
+    function drawGreeting() { var t = pickFor(P.greetingPool, name); used.push(t); return t; }
+    function drawMood() {
+      // 気分行のないジャンル（退勤・お礼・次回予定）は、型0の長さ揃えと同じく話題行で代用する
+      if (P.withMood) { var t = pickFor(P.moodPool, name); used.push(t); return t; }
+      return drawTopic();
+    }
+    // 長め用の話題ブロック（型0の長め配分：季節→日常→気分（気分なしジャンルは話題）→季節→日常→ケア）
+    function longTopics(n) {
+      var seq = [PATTERNS.season_autumn_winter, PATTERNS.daily, null, PATTERNS.season_autumn_winter, PATTERNS.daily, PATTERNS.care];
+      var out = [];
+      for (var i = 0; i < n; i++) {
+        var p = seq[i % seq.length];
+        if (p === null) p = P.withMood ? P.moodPool : pick([PATTERNS.season_autumn_winter, PATTERNS.daily, PATTERNS.care]);
+        out.push(pickFresh(p, name, used));
+      }
+      return out;
+    }
+    // 締め：型0と同じ夜フィルタをかけたプールから引く
+    var closingUse = P.closingPool;
+    if (timeSlot !== "夜") {
+      closingUse = P.closingPool.filter(function (t) {
+        if (PATTERNS.nightClosings && PATTERNS.nightClosings.indexOf(t) !== -1) return false;
+        if (/おやすみ|良い夢|お休みください/.test(t)) return false;
+        if (/日記はここまで|今日はここまで/.test(t)) return false;
+        return true;
+      });
+      if (!closingUse.length) closingUse = P.closingPool;
+    }
+    function drawClosing() { return pickFor(closingUse, name); }
+    function drawQuestionClosing() {
+      var pool = P.questionClosingPool;
+      var use = pool;
+      if (timeSlot !== "夜") {
+        use = pool.filter(function (t) { return !/おやすみ|良い夢|お休みください/.test(t); });
+        if (!use.length) use = pool;
+      }
+      return pickFor(use, name);
+    }
+    // 差し込み行（本題の直後に入れる）
+    function insertLines() {
+      var ins = [];
+      var st = fmtTime(el("startTime").value), en = fmtTime(el("endTime").value);
+      if (st && en && (genre === "work" || genre === "waiting" || genre === "vacancy" || genre === "before")) {
+        ins.push(st + "から" + en + "まで出勤してます♪");
+      }
+      var netaLine = buildNetaLine();
+      if (netaLine) ins.push(netaLine);
+      if (genre === "next") {
+        var nd = fmtDate(el("nextDate").value);
+        if (nd) ins.push("次回は" + nd + "に出勤予定です♪");
+      }
+      if (genre === "change") {
+        var cd = fmtDate(el("changeDate").value);
+        var cs = fmtTime(el("changeStart").value), ce = fmtTime(el("changeEnd").value);
+        var changeLine = "";
+        if (cd && cs && ce) changeLine = cd + "は" + cs + "から" + ce + "までの出勤に変更になりました";
+        else if (cd) changeLine = cd + "の出勤に変更になりました";
+        else if (cs && ce) changeLine = cs + "から" + ce + "までの出勤に変更になりました";
+        if (changeLine) ins.push(changeLine);
+      }
+      return ins;
+    }
+    function pushMain() {
+      pushLine(P.mainLine);
+      insertLines().forEach(pushLine);
+    }
+    // 挨拶スロット：本題が冒頭の挨拶・自己紹介を兼ねる場合は、挨拶行を入れず話題行に置き換える
+    // （型0の ver4.10 の考え方と同じ。行数は揃える）
+    function pushGreetingSlot() { pushLine(P.mainIsOpening ? drawTopic() : drawGreeting()); }
+
+    if (type === 1) {
+      // 型1（本題から入る型）：短め＝本題→気分→締め／ふつう＝本題→挨拶→気分→話題→締め／長め＝本題→挨拶→気分→話題多め→締め
+      pushMain();
+      if (short) {
+        pushLine(drawMood());
+      } else {
+        pushGreetingSlot();
+        pushLine(drawMood());
+        if (long) {
+          longTopics(6).forEach(pushLine);
+          if (genre === "food" || genre === "beauty") pushLine(drawTopic());
+        } else {
+          pushLine(drawTopic());
+          if (genre === "food" || genre === "beauty") pushLine(drawGeneralTopic());
+        }
+      }
+      pushLine(drawClosing());
+    } else if (type === 2) {
+      // 型2（質問で締める型）：短め＝挨拶→本題→質問締め／ふつう＝挨拶→気分→本題→話題→質問締め／長め＝挨拶→気分→本題→話題多め→質問締め
+      if (short) {
+        if (P.mainIsOpening) { pushMain(); pushLine(drawTopic()); }
+        else { pushLine(drawGreeting()); pushMain(); }
+      } else {
+        pushGreetingSlot();
+        pushLine(drawMood());
+        pushMain();
+        if (long) {
+          longTopics(6).forEach(pushLine);
+          if (genre === "food" || genre === "beauty") pushLine(drawTopic());
+        } else {
+          pushLine(drawTopic());
+          if (genre === "food" || genre === "beauty") pushLine(drawGeneralTopic());
+        }
+      }
+      pushLine(drawQuestionClosing());
+    } else {
+      // 型3（話題から入る型）：短め＝話題→本題→締め／ふつう＝話題→挨拶→気分→本題→締め／長め＝話題2→挨拶→気分→本題→話題多め→締め
+      if (short) {
+        pushLine(drawTopic());
+        pushMain();
+      } else if (long) {
+        var block = longTopics(6);
+        if (genre === "food" || genre === "beauty") block.push(drawTopic());
+        pushLine(block[0]);
+        pushLine(block[1]);
+        pushGreetingSlot();
+        pushLine(drawMood());
+        pushMain();
+        for (var bi = 2; bi < block.length; bi++) pushLine(block[bi]);
+      } else {
+        pushLine(drawTopic());
+        pushGreetingSlot();
+        pushLine(drawMood());
+        pushMain();
+        if (genre === "food" || genre === "beauty") pushLine(drawGeneralTopic());
+      }
+      pushLine(drawClosing());
+    }
+    curBodyText = lines.join("\n");
+    return applyEmoji(curBodyText, s.emojiMode);
+  }
+
   function buildBody(s, keepTitle) {
     var name = s.name;
     var timeSlot = s.timeSlot;
@@ -788,21 +974,24 @@
       else if (CTX_DEC.test(results[pos].title)) genBanMonth = CTX_NOV;
     }
 
-    var greetingPool, moodPool, closingPool;
+    var greetingPool, moodPool, closingPool, questionClosingPool;
     if (style === "adult" && PATTERNS.mature) {
       greetingPool = PATTERNS.mature.greetings[timeSlot];
       moodPool = PATTERNS.mature.moods;
       closingPool = PATTERNS.mature.closings;
+      questionClosingPool = PATTERNS.mature.questionClosings;
     } else if ((style === "friendly" || style === "polite") && PATTERNS[style]) {
       greetingPool = PATTERNS[style].greetings[timeSlot];
       moodPool = PATTERNS[style].moods;
       closingPool = PATTERNS[style].closings;
+      questionClosingPool = PATTERNS[style].questionClosings;
     } else {
       greetingPool = PATTERNS.greetings[timeSlot];
       // 気分は選ばず、全プールからランダムに引く
       moodPool = [];
       for (var mk in PATTERNS.moods) moodPool = moodPool.concat(PATTERNS.moods[mk]);
       closingPool = PATTERNS.closings;
+      questionClosingPool = PATTERNS.questionClosings;
     }
 
     // ジャンルごとの本文プール（旧アピールのプールはジャンル側へ吸収済み）
@@ -832,6 +1021,16 @@
         var escName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         if (new RegExp("^[^。]{1,16}、" + escName + "です。").test(mainLine)) mainIsOpening = true;
       }
+    }
+    // 文の型を選ぶ。型0（基本型）はこのまま下の従来処理を使う
+    var type = chooseType();
+    curBodyType = type;
+    if (type !== 0) {
+      return finishTypedBody(type, s, {
+        greetingPool: greetingPool, moodPool: moodPool, closingPool: closingPool,
+        questionClosingPool: questionClosingPool,
+        withMood: withMood, mainLine: mainLine, mainIsOpening: mainIsOpening
+      });
     }
     if (mainIsOpening) lines.push(mainLine);
     else lines.push(pickFor(greetingPool, name));
@@ -946,6 +1145,14 @@
     // 出さない（入力した時間と食い違うため）
     if ((genre === "work" || genre === "waiting" || genre === "vacancy" || genre === "before") && el("startTime").value && el("endTime").value) {
       titlePool = titlePool.filter(function (t) { return !/[0-9０-９]+時|午前|午後|月曜日|火曜日|水曜日|木曜日|金曜日|土曜日|日曜日/.test(t); });
+    }
+    // 型1（本題から入る型）のときは、本文1行目と先頭6文字が一致するタイトルを避ける
+    if (curBodyType === 1 && curBodyText) {
+      var head6 = curBodyText.split("\n")[0].slice(0, 6);
+      if (head6) {
+        var tf = titlePool.filter(function (t) { return t.slice(0, 6) !== head6; });
+        if (tf.length) titlePool = tf;
+      }
     }
     return applyEmoji(pickFor(titlePool, name), s.emojiMode);
   }
@@ -1125,7 +1332,7 @@
   el("bodyText").addEventListener("input", updateCounts);
 
   // 更新案内：サーバー上の最新版を確認し、手元より新しければバーを出す
-  var APP_VER = "7.70";
+  var APP_VER = "8.00";
   var latestVer = null;
   var dismissedVer = null;
   function parseVer(v) {
