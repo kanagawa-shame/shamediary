@@ -16,91 +16,97 @@
 </script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; background: #f7e8ec; color: #4a3540; margin: 0; }
-  .phone { max-width: 430px; margin: 0 auto; background: #fff5f7; min-height: 100dvh; padding: 14px 14px 110px; box-shadow: 0 0 24px rgba(0,0,0,.08); }
-  h1 { font-size: 20px; text-align: center; color: #d6336c; margin: 4px 0 2px; }
-  .ver { font-size: 12px; color: #9c5a72; font-weight: normal; margin-left: 6px; }
-  .tapcount { text-align: center; font-size: 13px; color: #6d4a59; margin: 0 0 14px; }
-  .tapcount b { color: #d6336c; font-size: 16px; }
+  body { font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; background: #fafafa; color: #3a3235; margin: 0; }
+  .phone { max-width: 430px; margin: 0 auto; background: #ffffff; min-height: 100dvh; padding: 14px 14px 110px; box-shadow: 0 0 24px rgba(0,0,0,.06); }
+  /* ヘッダー（タイトル左＋写真編集ボタン右上） */
+  .app-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 2px 0 10px; }
+  h1 { font-size: 19px; text-align: left; color: #3a3235; margin: 0; }
+  .ver { display: block; font-size: 11px; color: #7d7477; font-weight: normal; margin: 3px 0 0 2px; }
+  .app-head .pe-open { width: auto; min-height: 40px; margin: 0; padding: 8px 13px; font-size: 13px; font-weight: bold; color: #3a3235; background: #fff; border: 1.5px solid #e6e2e4; border-radius: 999px; white-space: nowrap; flex: none; cursor: pointer; font-family: inherit; }
+  .app-head .pe-open:active { background: #fcf6f8; }
+  .tapcount { text-align: center; font-size: 13px; color: #7d7477; margin: 0 0 14px; }
+  .tapcount b { color: #c4567b; font-size: 16px; }
   .name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-  .name-row label { font-size: 13px; font-weight: bold; color: #b03060; flex: none; }
-  .name-row input { flex: 1; height: 46px; padding: 0 12px; border: 1.5px solid #f3c6d3; border-radius: 10px; font-size: 16px; background: #fff; color: #4a3540; font-family: inherit; }
+  .name-row label { font-size: 13px; font-weight: bold; color: #3a3235; flex: none; }
+  .name-row input { flex: 1; height: 46px; padding: 0 12px; border: 1.5px solid #e6e2e4; border-radius: 10px; font-size: 16px; background: #fff; color: #3a3235; font-family: inherit; }
   .name-row .saved { font-size: 11px; color: #2f9e63; flex: none; display: none; }
-  .name-note { font-size: 12px; color: #8a5a6c; margin: 0 0 12px 44px; }
-  .last-box { background: #fff; border: 2px solid #e75480; border-radius: 16px; padding: 14px; margin-bottom: 16px; }
-  .last-box .lt { font-size: 13px; font-weight: bold; color: #b03060; margin-bottom: 4px; }
+  .name-note { font-size: 12px; color: #7d7477; margin: 0 0 12px 44px; }
+  .last-box { background: #fcf6f8; border: 1px solid #e6e2e4; border-radius: 16px; padding: 14px; margin-bottom: 16px; }
+  .last-box .lt { font-size: 13px; font-weight: bold; color: #3a3235; margin-bottom: 4px; }
   .last-box .ld { font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
   button.quick-gen {
     width: 100%; height: 54px; font-size: 17px; font-weight: bold; color: #fff;
-    background: #e75480; border: none; border-radius: 12px; cursor: pointer; font-family: inherit;
+    background: #c4567b; border: none; border-radius: 999px; cursor: pointer; font-family: inherit;
   }
-  button.quick-gen:active { background: #d6336c; }
-  .sec { font-size: 14px; font-weight: bold; color: #b03060; margin: 0 0 10px; }
-  .sec small { font-weight: normal; color: #8a5a6c; font-size: 12px; }
+  button.quick-gen:active { background: #a84466; }
+  .sec { font-size: 14px; font-weight: bold; color: #3a3235; margin: 0 0 10px; }
+  .sec small { font-weight: normal; color: #7d7477; font-size: 12px; }
   .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
   .tile {
-    min-height: 68px; border: 2px solid #f3c6d3; background: #fff; border-radius: 14px;
-    font-size: 14px; font-weight: bold; color: #4a3540; cursor: pointer; font-family: inherit;
-    display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.35; padding: 8px 4px;
+    min-height: 68px; border: 1.5px solid #e6e2e4; background: #fff; border-radius: 12px;
+    font-size: 14px; font-weight: bold; color: #3a3235; cursor: pointer; font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.35; padding: 8px 4px; gap: 3px;
   }
-  .tile.on { background: #d6336c; border-color: #d6336c; color: #fff; }
+  .tile .tic { font-size: 21px; line-height: 1.15; }
+  .tile.on { background: #c4567b; border-color: #c4567b; color: #fff; }
   .style-row { display: flex; gap: 8px; margin-bottom: 16px; }
   .style-row button {
-    flex: 1; min-height: 48px; border: none; border-radius: 999px; background: #ffe3ec; color: #c2255c;
+    flex: 1; min-height: 48px; border: 1.5px solid #e6e2e4; border-radius: 999px; background: #fff; color: #3a3235;
     font-size: 14px; cursor: pointer; font-family: inherit; padding: 10px 8px;
   }
-  .style-row button.on { background: #d6336c; color: #fff; font-weight: bold; }
+  .style-row button.on { background: #c4567b; border-color: #c4567b; color: #fff; font-weight: bold; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
-  .chip { min-height: 44px; border: none; background: #ffe3ec; color: #c2255c; border-radius: 999px; padding: 10px 15px; font-size: 14px; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; }
-  .chip.on { background: #d6336c; color: #fff; font-weight: bold; }
-  .mini-label { font-size: 13px; font-weight: bold; color: #b03060; margin: 10px 0 0; }
-  .mini-label small { font-weight: normal; color: #8a5a6c; font-size: 12px; }
+  .chip { min-height: 44px; border: 1.5px solid #e6e2e4; background: #fff; color: #3a3235; border-radius: 999px; padding: 10px 15px; font-size: 14px; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; }
+  .chip.on { background: #c4567b; border-color: #c4567b; color: #fff; font-weight: bold; }
+  .mini-label { font-size: 13px; font-weight: bold; color: #3a3235; margin: 10px 0 0; }
+  .mini-label small { font-weight: normal; color: #7d7477; font-size: 12px; }
   .time-row { display: flex; align-items: center; gap: 8px; margin: 6px 0 14px; }
-  .time-row input { flex: 1; height: 46px; padding: 0 10px; border: 1.5px solid #f3c6d3; border-radius: 10px; font-size: 16px; background: #fff; color: #4a3540; font-family: inherit; }
-  .time-row .tilde { color: #8a5a6c; font-weight: bold; }
-  .time-row .tlabel { font-size: 12px; color: #8a5a6c; }
+  .time-row input { flex: 1; height: 46px; padding: 0 10px; border: 1.5px solid #e6e2e4; border-radius: 10px; font-size: 16px; background: #fff; color: #3a3235; font-family: inherit; }
+  .time-row .tilde { color: #7d7477; font-weight: bold; }
+  .time-row .tlabel { font-size: 12px; color: #7d7477; }
   .date-row { display: none; margin: 0 0 16px; }
-  .date-row > input { width: 100%; height: 46px; padding: 0 10px; border: 1.5px solid #f3c6d3; border-radius: 10px; font-size: 16px; background: #fff; color: #4a3540; font-family: inherit; margin-top: 6px; }
-  .auto-note { font-size: 12px; color: #8a5a6c; background: #fff; border: 1px dashed #f3c6d3; border-radius: 10px; padding: 10px 12px; line-height: 1.7; margin-bottom: 16px; }
-  .result { display: none; background: #fff; border-radius: 16px; padding: 18px 16px; box-shadow: 0 2px 8px rgba(214,51,108,.08); }
-  .sec-title { font-size: 14px; font-weight: bold; color: #b03060; margin-bottom: 10px; }
-  label.rl { display: block; font-size: 14px; font-weight: bold; color: #b03060; margin: 12px 0 8px; }
-  .count { font-size: 12px; color: #8a5a6c; font-weight: normal; }
-  .meter { font-size: 12px; color: #8a5a6c; margin: 6px 0 0; line-height: 1.6; }
-  input.rin, textarea.rta { width: 100%; padding: 12px; border: 1.5px solid #f3c6d3; border-radius: 10px; font-size: 16px; line-height: 1.7; background: #fff; color: #4a3540; font-family: inherit; }
+  .date-row > input { width: 100%; height: 46px; padding: 0 10px; border: 1.5px solid #e6e2e4; border-radius: 10px; font-size: 16px; background: #fff; color: #3a3235; font-family: inherit; margin-top: 6px; }
+  .auto-note { font-size: 12px; color: #7d7477; background: #fff; border: 1px dashed #e6e2e4; border-radius: 10px; padding: 10px 12px; line-height: 1.7; margin-bottom: 16px; }
+  .result { display: none; background: #fff; border: 1px solid #e6e2e4; border-radius: 16px; padding: 18px 16px; box-shadow: 0 2px 8px rgba(58,50,53,.06); }
+  .sec-title { font-size: 14px; font-weight: bold; color: #3a3235; margin-bottom: 10px; }
+  label.rl { display: block; font-size: 14px; font-weight: bold; color: #3a3235; margin: 12px 0 8px; }
+  .count { font-size: 12px; color: #7d7477; font-weight: normal; }
+  .meter { font-size: 12px; color: #7d7477; margin: 6px 0 0; line-height: 1.6; }
+  input.rin, textarea.rta { width: 100%; padding: 12px; border: 1.5px solid #e6e2e4; border-radius: 10px; font-size: 16px; line-height: 1.7; background: #fff; color: #3a3235; font-family: inherit; }
   textarea.rta { resize: vertical; }
   .btn-col { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
   .btn-row { display: flex; gap: 8px; margin-top: 8px; }
   button.copy, button.nav2 { min-height: 44px; padding: 10px 14px; font-size: 14px; font-weight: bold; border-radius: 999px; cursor: pointer; font-family: inherit; flex: 1; }
-  button.copy { color: #c2255c; background: #ffe3ec; border: none; }
-  button.copy.main { background: #d6336c; color: #fff; min-height: 52px; font-size: 16px; }
-  button.copy.done { background: #2f9e63; color: #fff; }
-  button.nav2 { color: #b03060; background: #fff; border: 1.5px solid #f3c6d3; }
+  button.copy { color: #3a3235; background: #fff; border: 1.5px solid #e6e2e4; }
+  button.copy.main { background: #c4567b; border-color: #c4567b; color: #fff; min-height: 52px; font-size: 16px; }
+  button.copy.done { background: #2f9e63; border-color: #2f9e63; color: #fff; }
+  button.nav2 { color: #3a3235; background: #fff; border: 1.5px solid #e6e2e4; }
   button.nav2:disabled { opacity: 0.4; cursor: default; }
-  .history { display: none; margin-top: 12px; border-top: 1px dashed #f3c6d3; padding-top: 10px; }
+  .history { display: none; margin-top: 12px; border-top: 1px dashed #e6e2e4; padding-top: 10px; }
   .history button {
-    display: block; width: 100%; text-align: left; background: #fffafb; border: 1px solid #f3c6d3;
-    border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; color: #4a3540;
+    display: block; width: 100%; text-align: left; background: #fff; border: 1px solid #e6e2e4;
+    border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; color: #3a3235;
     cursor: pointer; font-family: inherit;
   }
-  .history .h-time { font-size: 11px; color: #a58393; display: block; }
-  .sticky-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(255,245,247,.96); border-top: 1px solid #f3c6d3; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .history .h-time { font-size: 11px; color: #7d7477; display: block; }
+  .sticky-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(255,255,255,.96); border-top: 1px solid #e6e2e4; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
   .sticky-inner { max-width: 430px; margin: 0 auto; }
-  .foot { text-align: center; font-size: 12px; color: #a58393; margin-top: 16px; }
-  .foot a { color: #c26d8d; }
+  .foot { text-align: center; font-size: 12px; color: #7d7477; margin-top: 16px; }
+  .foot a { color: #c4567b; }
   /* 更新案内バー */
-  .update-bar { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 30; background: linear-gradient(90deg, #e75480, #d6336c); color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  .update-bar { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 30; background: #c4567b; color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
   .update-bar.show { display: block; }
   .update-inner { max-width: 430px; margin: 0 auto; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
   .update-text { flex: 1; font-size: 13px; line-height: 1.5; font-weight: 600; }
-  .update-btn { flex: none; border: none; border-radius: 999px; background: #fff; color: #d6336c; font-size: 13px; font-weight: 700; padding: 8px 14px; cursor: pointer; }
+  .update-btn { flex: none; border: none; border-radius: 999px; background: #fff; color: #c4567b; font-size: 13px; font-weight: 700; padding: 8px 14px; cursor: pointer; }
   .update-close { flex: none; border: none; background: transparent; color: #fff; font-size: 18px; line-height: 1; padding: 4px 6px; cursor: pointer; }
   body.has-update { padding-top: 52px; }
   .style-row { flex-wrap: wrap; }
   .style-row button { flex: 1 1 42%; }
-  .acc-head { width: 100%; text-align: left; background: #fff; border: 2px solid #f3c6d3; border-radius: 14px; padding: 12px 14px; font-size: 15px; font-weight: bold; color: #b03060; cursor: pointer; font-family: inherit; margin-bottom: 16px; }
-  .acc-sum { display: block; font-size: 12px; font-weight: normal; color: #8a5a6c; margin-top: 4px; line-height: 1.5; }
-  .acc-body { background: #fffafb; border: 1.5px dashed #f3c6d3; border-radius: 14px; padding: 12px; margin: -6px 0 16px; }
+  .acc-head { position: relative; width: 100%; text-align: left; background: #fcf6f8; border: 1.5px solid #e6e2e4; border-radius: 14px; padding: 12px 40px 12px 14px; font-size: 15px; font-weight: bold; color: #3a3235; cursor: pointer; font-family: inherit; margin-bottom: 16px; }
+  .acc-head::after { content: "＞"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 14px; font-weight: bold; color: #c4567b; }
+  .acc-sum { display: block; font-size: 12px; font-weight: normal; color: #7d7477; margin-top: 4px; line-height: 1.5; }
+  .acc-body { background: #fcf6f8; border: 1px solid #e6e2e4; border-radius: 14px; padding: 12px; margin: -6px 0 16px; }
   .footer-tools { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   .footer-tools .saved { font-size: 11px; color: #2f9e63; display: none; }
 </style>
@@ -177,7 +183,13 @@
   </div>
 </div>
 <div class="phone">
-  <h1>📸 写メ日記メーカー<span class="ver">ver8.00</span></h1>
+  <div class="app-head">
+    <div class="app-title">
+      <h1>📸 写メ日記メーカー</h1>
+      <span class="ver">ver9.00</span>
+    </div>
+    <button type="button" class="pe-open" id="peOpenBtn">📷 写真編集</button>
+  </div>
   <p class="tapcount">設定は前回のまま。<b>ボタン1つ</b>で完成します</p>
 
 
@@ -189,18 +201,18 @@
 
   <p class="sec">ジャンル <small>（選ぶだけ。作るのは下のボタンで）</small></p>
   <div class="tiles" id="genreChips">
-    <button type="button" class="tile on" data-v="work">出勤中</button>
-    <button type="button" class="tile" data-v="waiting">待機中</button>
-    <button type="button" class="tile" data-v="vacancy">空き枠</button>
-    <button type="button" class="tile" data-v="before">出勤前</button>
-    <button type="button" class="tile" data-v="after">退勤</button>
-    <button type="button" class="tile" data-v="thanks">お礼</button>
-    <button type="button" class="tile" data-v="comeback">久しぶり</button>
-    <button type="button" class="tile" data-v="event">イベント</button>
-    <button type="button" class="tile" data-v="change">出勤変更</button>
-    <button type="button" class="tile" data-v="next">次回予定</button>
-    <button type="button" class="tile" data-v="food">ごはん・カフェ</button>
-    <button type="button" class="tile" data-v="beauty">美容・ファッション</button>
+    <button type="button" class="tile on" data-v="work"><span class="tic">💼</span>出勤中</button>
+    <button type="button" class="tile" data-v="waiting"><span class="tic">☕</span>待機中</button>
+    <button type="button" class="tile" data-v="vacancy"><span class="tic">🈳</span>空き枠</button>
+    <button type="button" class="tile" data-v="before"><span class="tic">🎒</span>出勤前</button>
+    <button type="button" class="tile" data-v="after"><span class="tic">🌙</span>退勤</button>
+    <button type="button" class="tile" data-v="thanks"><span class="tic">💌</span>お礼</button>
+    <button type="button" class="tile" data-v="comeback"><span class="tic">👋</span>久しぶり</button>
+    <button type="button" class="tile" data-v="event"><span class="tic">🎉</span>イベント</button>
+    <button type="button" class="tile" data-v="change"><span class="tic">🔄</span>出勤変更</button>
+    <button type="button" class="tile" data-v="next"><span class="tic">📅</span>次回予定</button>
+    <button type="button" class="tile" data-v="food"><span class="tic">🍰</span>ごはん・カフェ</button>
+    <button type="button" class="tile" data-v="beauty"><span class="tic">💄</span>美容・ファッション</button>
   </div>
 
   <div class="date-row" id="nextDateRow">
@@ -315,12 +327,11 @@
   <p class="foot">お気に入りの文章ができたらコピーして使ってね♪</p>
   <p class="foot">このメーカーは毎日新しいフレーズを追加しています♪<br>表示が古いときは、再読み込み（リロード）してから使ってください</p>
   <p class="foot"><a href="https://docs.google.com/forms/d/e/1FAIpQLSdBHFQvsFZiMm-3d9d8kMRR3flmK6i-_buNSa3PjlE2RPTe1g/viewform" target="_blank" rel="noopener">💡 改善・要望はこちら</a></p>
-  <button type="button" class="pe-open" id="peOpenBtn">簡単な写真編集<small>位置情報を消す・ぼかし・スタンプ・明るさ</small></button>
 </div>
 
 <div class="sticky-bar">
   <div class="sticky-inner">
-    <button type="button" class="quick-gen" id="generateBtn">文章を作る♪</button>
+    <button type="button" class="quick-gen" id="generateBtn">✨ 文章を作る♪</button>
   </div>
 </div>
 
@@ -416,7 +427,7 @@
       📁 PCではダウンロードフォルダに保存されます。スマホで共有が使えないときもダウンロードになります。
     </p>
 
-<script src="patterns.js?v=8.00"></script>
+<script src="patterns.js?v=9.00"></script>
 <script>
 (function () {
   // 端末に保存するのは名前・ジャンル・文体だけ（日付や時刻の入力は保存しない）
@@ -1332,7 +1343,7 @@
   el("bodyText").addEventListener("input", updateCounts);
 
   // 更新案内：サーバー上の最新版を確認し、手元より新しければバーを出す
-  var APP_VER = "8.00";
+  var APP_VER = "9.00";
   var latestVer = null;
   var dismissedVer = null;
   function parseVer(v) {
